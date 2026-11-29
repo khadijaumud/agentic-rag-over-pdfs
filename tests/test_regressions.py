@@ -250,3 +250,42 @@ def test_retrieval_metric_script_logic():
     assert out["evidence_recall"] == 0.0 and out["empty_on_unanswerable"] == 1.0
     out = m.evaluate(res, golden, top_k=5, threshold=0.1)   # +-1 page tolerance
     assert out["evidence_recall"] == 1.0
+
+
+def test_gemini_transient_errors_are_retried_with_backoff(monkeypatch):
+    import src.llm as llm
+
+    calls, sleeps = [], []
+
+    def flaky(messages, **kwargs):
+        calls.append(1)
+        if len(calls) < 3:
+            raise RuntimeError("503 UNAVAILABLE: model is overloaded")
+        return {"text": "ok", "prompt_tokens": 1, "completion_tokens": 1, "cost_usd": 0.0,
+                "model": "m", "provider": "gemini"}
+
+    monkeypatch.setenv("GEMINI_API_KEY", "real-looking-key")
+    monkeypatch.setattr(llm, "call_gemini", flaky)
+    monkeypatch.setattr(llm.time, "sleep", sleeps.append)
+    assert llm.call_llm_with_fallback([{"role": "user", "content": "hi"}])["text"] == "ok"
+    assert len(calls) == 3 and sleeps == [5, 15]
+
+
+def test_gemini_permanent_errors_are_not_retried(monkeypatch):
+    import pytest
+    import src.llm as llm
+
+    calls = []
+
+    def bad_key(messages, **kwargs):
+        calls.append(1)
+        raise RuntimeError("400 INVALID_ARGUMENT: API key not valid")
+
+    monkeypatch.setenv("GEMINI_API_KEY", "real-looking-key")
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    monkeypatch.setenv("FALLBACK_PROVIDER", "groq")
+    monkeypatch.setattr(llm, "call_gemini", bad_key)
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    with pytest.raises(RuntimeError):
+        llm.call_llm_with_fallback([{"role": "user", "content": "hi"}])
+    assert len(calls) == 1
