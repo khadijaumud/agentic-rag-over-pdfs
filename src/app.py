@@ -31,6 +31,7 @@ from src.db import (
     list_documents as db_list_docs,
     delete_document as db_delete_doc,
     get_document,
+    save_document,
     get_page_chunks,
     save_conversation,
     save_message,
@@ -98,15 +99,12 @@ async def health():
         "vector_indexed_chunks": vector_store.count() if vector_store.is_available() else None,
     }
 
-def _chat_sync(req: ChatRequest, x_user_id: str) -> Dict[str, Any]:
+def _chat_sync(req: ChatRequest, x_user_id: str, on_step=None) -> Dict[str, Any]:
     """Blocking chat core shared by POST /chat and GET /chat/stream."""
     x_user_id = x_user_id or "default_user"
     if not req.question or not req.question.strip():
         raise HTTPException(status_code=422, detail="question must not be empty.")
-    # Infer mode: explicit mode in request body, or header/user-id indicating pipeline
     mode = (req.mode or "agent").strip().lower()
-    if "pipeline" in x_user_id.lower():
-        mode = "pipeline"
     if mode not in ("agent", "pipeline"):
         raise HTTPException(status_code=422, detail="mode must be 'agent' or 'pipeline'.")
     document_filter = (req.document_filter or "").strip() or None
@@ -142,6 +140,7 @@ def _chat_sync(req: ChatRequest, x_user_id: str) -> Dict[str, Any]:
                 req.question,
                 conversation_history=history,
                 document_filter=document_filter,
+                on_step=on_step,
             )
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
@@ -219,25 +218,31 @@ async def chat_stream(
             mode=mode,
             document_filter=document_filter,
         )
+        # Agent steps are pushed to the browser while the agent is still working.
+        loop = asyncio.get_running_loop()
+        queue: asyncio.Queue = asyncio.Queue()
+
+        def on_step(step):
+            loop.call_soon_threadsafe(queue.put_nowait, step)
+
+        task = asyncio.create_task(asyncio.to_thread(_chat_sync, req_obj, x_user_id, on_step))
+        while not task.done() or not queue.empty():
+            try:
+                step = await asyncio.wait_for(queue.get(), timeout=0.2)
+            except asyncio.TimeoutError:
+                continue
+            yield f"data: {json.dumps({'event': 'step', 'step': step})}\n\n"
         try:
-            resp_data = await asyncio.to_thread(_chat_sync, req_obj, x_user_id)
+            resp_data = await task
         except HTTPException as exc:
             yield f"data: {json.dumps({'event': 'error', 'status': exc.status_code, 'detail': exc.detail})}\n\n"
             return
         except Exception:
             logger.exception("Streaming chat failed")
-            error_payload = {
-                "event": "error",
-                "status": 500,
-                "detail": "Chat service failed. Check backend logs."
-            }
+            error_payload = {"event": "error", "status": 500, "detail": "Chat service failed. Check backend logs."}
             yield f"data: {json.dumps(error_payload)}\n\n"
             return
-        # Stream agent steps
-        for step in resp_data.get("agent_steps", []):
-            yield f"data: {json.dumps({'event': 'step', 'step': step})}\n\n"
-            await asyncio.sleep(0.02)
-            
+
         # Stream tokens / words
         words = resp_data["answer"].split(" ")
         for w in words:
@@ -314,6 +319,8 @@ async def upload_document(
         content = await file.read()
         f.write(content)
         
+    save_document(doc_id=safe_filename, filename=safe_filename, page_count=0,
+                  file_size=len(content), status="pending")
     # Launch background ingestion
     background_tasks.add_task(ingest_pdf_file, save_path, force=True)
     
@@ -329,11 +336,12 @@ async def delete_document(doc_id: str):
     doc = get_document(doc_id)
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found.")
-    if vector_store.is_available():
-        try:
-            vector_store.delete_document(doc_id)
-        except Exception as exc:
-            raise HTTPException(status_code=503, detail="Vector index deletion failed.") from exc
+    if not vector_store.is_available():
+        raise HTTPException(status_code=503, detail="Vector database is unavailable; document not deleted so the index stays consistent.")
+    try:
+        vector_store.delete_document(doc_id)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Vector index deletion failed.") from exc
     pdf_path = PDF_DIR / doc["filename"]
     if pdf_path.exists():
         try:

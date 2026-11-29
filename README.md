@@ -114,8 +114,9 @@ The fixed scorer is `starter/eval.py`; it must not be changed below its
 (three questions cannot be answered from the reports).
 
 ```powershell
-python starter/eval.py --label agent
-python starter/eval.py --label pipeline --api http://localhost:8001
+python starter/eval.py --label agent                      # EVAL_MODE defaults to agent
+EVAL_MODE=pipeline python starter/eval.py --label pipeline   # single-pass baseline
+python scripts/measure_retrieval.py --out runs/retrieval_sweep.json   # top-k / threshold sweep, no LLM
 ```
 
 The agent is a multi-step tool-calling workflow; the pipeline is exactly one
@@ -139,8 +140,8 @@ Latest complete paced run, `gemini-3.1-flash-lite`, all 16 questions, no errors:
 | Prompt / completion tokens | 142,540 / 7,056 | 68,599 / 859 |
 | Cost for the set | $0.0128 | $0.0054 |
 
-Source: `starter/runs/gemini-agent-complete.json` and
-`starter/runs/gemini-pipeline-complete.json`. The previous
+Source: `runs/gemini-agent-complete.json` and
+`runs/gemini-pipeline-complete.json`. The previous
 `gemini-flash-lite-latest` model alias returned HTTP 404, which is why this run
 uses the pinned model.
 
@@ -167,16 +168,16 @@ python -m pytest -q
 python -m compileall -q src scripts tests
 ```
 
-The tests cover deterministic chunking, citation parsing, FTS sanitization, RRF,
+44 tests (all with mocked LLMs, isolated temp DB). They cover deterministic chunking, citation parsing, FTS sanitization, RRF,
 calculator safety, cost estimation, prompt-injection instructions, token-bounded
 history, citation passage retrieval, serving of the web UI, and FastAPI
 chat/document/feedback contracts with mocked LLM calls.
 
 ## Known limitations
 
-- **Latency and streaming.** `/chat/stream` runs the agent to completion and then
-  streams the finished answer word by word, so tokens are not produced while the
-  model is still thinking. The UI shows an elapsed-time indicator meanwhile, and
+- **Latency and streaming.** `/chat/stream` sends each agent step (search, page read,
+  LLM call) as soon as it happens, but the final answer text is still streamed word by
+  word after generation has finished: the LLM call itself is not token-streamed. The UI shows an elapsed-time indicator meanwhile, and
   agent answers often take 15 to 40 seconds.
 - **Small evaluation set.** 16 questions cannot separate small differences; see
   the comparison above.
@@ -190,6 +191,10 @@ chat/document/feedback contracts with mocked LLM calls.
   but needs a separately running Ollama server and pulled model.
 - **Web UI.** It has no automated browser tests; it was checked manually against
   the running API.
+- **Tracing.** No Langfuse/OpenTelemetry. Every step (tool, arguments, retrieved chunk ids and
+  scores, per-LLM-call tokens/cost) is persisted with the message and shown in the UI.
+- **Hand-written query synonyms.** `_LEXICAL_SYNONYMS` in `src/retrieval.py` was added after
+  inspecting golden-set failures; it may not generalise to other reports.
 - **Not implemented.** Authentication beyond the required user-id header, OCR for
   scanned pages, structured table querying and a separate task queue.
 - **First Docker build** takes several minutes (PyTorch download).

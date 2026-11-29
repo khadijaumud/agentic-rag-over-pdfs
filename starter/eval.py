@@ -22,7 +22,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 GOLDEN = HERE / "data" / "golden_set.json"
-RUNS = HERE / "runs"
+RUNS = HERE.parent / "runs"  # committed scorecards live in <repo>/runs/
 
 
 def ask(question: str, api: str, user: str) -> dict:
@@ -37,7 +37,7 @@ def ask(question: str, api: str, user: str) -> dict:
     """
     req = urllib.request.Request(
         f"{api}/chat",
-        data=json.dumps({"question": question}).encode(),
+        data=json.dumps({"question": question, "mode": os.getenv("EVAL_MODE", "agent")}).encode(),
         headers={"Content-Type": "application/json", "X-User-Id": user},
     )
     try:

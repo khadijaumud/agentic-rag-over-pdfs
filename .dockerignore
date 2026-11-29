@@ -8,7 +8,6 @@ __pycache__/
 .coverage
 htmlcov/
 runs/
-starter/runs/
 *.log
 *.tmp
 data/*.db-wal

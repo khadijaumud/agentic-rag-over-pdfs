@@ -27,23 +27,23 @@ wider top-12 exploratory shortlist with page-level deduplication.
 
 The original valid real-provider scorecards used `gemini-3.1-flash-lite`:
 
-* [`gemini-agent-final.json`](./starter/runs/gemini-agent-final.json)
-* [`gemini-pipeline-final.json`](./starter/runs/gemini-pipeline-final.json)
+* [`gemini-agent-final.json`](./runs/gemini-agent-final.json)
+* [`gemini-pipeline-final.json`](./runs/gemini-pipeline-final.json)
 
 The comparable same-model run after the grounding changes used
 `gemini-flash-lite-latest`:
 
-* [`gemini-latest-agent-grounded.json`](./starter/runs/gemini-latest-agent-grounded.json)
-* [`gemini-latest-pipeline.json`](./starter/runs/gemini-latest-pipeline.json)
+* [`gemini-latest-agent-grounded.json`](./runs/gemini-latest-agent-grounded.json)
+* [`gemini-latest-pipeline.json`](./runs/gemini-latest-pipeline.json)
 
-* [`offline-agent-final.json`](./starter/runs/offline-agent-final.json)
-* [`offline-pipeline-final.json`](./starter/runs/offline-pipeline-final.json)
+* [`offline-agent-final.json`](./runs/offline-agent-final.json)
+* [`offline-pipeline-final.json`](./runs/offline-pipeline-final.json)
 
 The latest complete paced evaluation, after the shortlist-diversity and
 refusal-guard changes, is saved separately:
 
-* [`gemini-agent-complete.json`](./starter/runs/gemini-agent-complete.json)
-* [`gemini-pipeline-complete.json`](./starter/runs/gemini-pipeline-complete.json)
+* [`gemini-agent-complete.json`](./runs/gemini-agent-complete.json)
+* [`gemini-pipeline-complete.json`](./runs/gemini-pipeline-complete.json)
 
 Each row contains the question id, answer, citations, latency, estimated cost,
 provider/model fields, and prompt/completion token fields. All 16 ids are
@@ -245,7 +245,7 @@ q08-q16 each returned HTTP 429 `RESOURCE_EXHAUSTED` after q01-q07.
 The bounded retry handles transient 503/UNAVAILABLE responses once, but does
 not retry quota errors; this avoids multiplying rate-limit traffic. The exact
 failed requests and rows remain in
-[`gemini-retrievalfix-agent.json`](./starter/runs/gemini-retrievalfix-agent.json).
+[`gemini-retrievalfix-agent.json`](./runs/archive/gemini-retrievalfix-agent.json).
 
 The evaluator writes each row atomically and supports `--resume`; successful
 rows are skipped while error rows are retried. This prevents a quota
@@ -281,7 +281,7 @@ docker compose ps
 curl http://localhost:8000/health
 ```
 
-The current regression suite result is 26 passed with two existing FastAPI deprecation
+The current regression suite result is 44 passed with two existing FastAPI deprecation
 warnings. Tests mock LLM calls where noted in the test module; they do not
 prove Gemini quality. Docker Desktop was running, the rebuilt container
 reported healthy, and `/health` reported 14 ready documents before and after
@@ -312,7 +312,7 @@ messages but no `ERROR`, `Traceback`, or `WARNING` lines in the final check.
 | Conversations, budgets, usage, safety, fallback | Implemented and verified | Persisted conversations, token-bounded history, usage records, prompt defense, Groq fallback, and tested Ollama failure handling |
 | Web UI and agent trace display | Implemented; UI load checked | Citation source controls, original PDF page links, extracted passages, per-call usage display, and agent timeline are wired to API responses; a full browser citation click requires a browser PDF viewer |
 | Docker secrets and named-volume persistence | Implemented and verified | `.dockerignore`, fresh image, upload/restart test |
-| Unit/integration tests and traces | Implemented and verified | 23 tests passed; detailed traces persist in assistant messages |
+| Unit/integration tests and traces | Implemented and verified | 44 tests passed; detailed traces persist in assistant messages |
 | Evaluation and before/after scorecards | Implemented and verified | Complete agent and pipeline runs saved with zero evaluator errors |
 | README and reproducibility instructions | Implemented and verified | Updated with current Docker and evaluation facts |
 | OCR, structured table querying, task queue, real authentication | Missing | Explicit project limitations |

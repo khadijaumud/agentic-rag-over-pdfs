@@ -16,8 +16,11 @@ CITATION_REGEX = re.compile(
 BRACKET_CITATION_REGEX = re.compile(r"\[([^\]]+)\]")
 PAGE_REGEX = re.compile(r"\bp(?:age|\.)?\s*(\d+)", re.IGNORECASE)
 
-def extract_citations_from_text(text: str, fallback_chunks: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
-    """Extract [Doc.pdf, p.X] citations from text; fallback to retrieved chunks if none in text."""
+def extract_citations_from_text(text: str) -> List[Dict[str, Any]]:
+    """Extract [Doc.pdf, p.X] citations that the model actually wrote.
+
+    There is deliberately no fallback to retrieved chunks: citing pages the model
+    did not cite would inflate the 'evidence cited' metric."""
     found = []
     seen = set()
     
@@ -54,14 +57,6 @@ def extract_citations_from_text(text: str, fallback_chunks: Optional[List[Dict[s
             seen.add(key)
             found.append({"document": doc, "page": page})
             
-    # If model didn't format brackets explicitly, but cited in prose or used the retrieved passages
-    if not found and fallback_chunks:
-        for c in fallback_chunks[:3]:
-            key = (c["document_id"].lower(), c["page_number"])
-            if key not in seen:
-                seen.add(key)
-                found.append({"document": c["document_id"], "page": c["page_number"]})
-                
     return found
 
 def run_single_pass_pipeline(
@@ -117,7 +112,7 @@ Answer:"""
             + "\n\n".join(c["content"] for c in retrieved)
         )
     
-    citations = extract_citations_from_text(answer_text, fallback_chunks=retrieved)
+    citations = extract_citations_from_text(answer_text)
     
     return {
         "answer": answer_text,

@@ -174,3 +174,79 @@ def test_agent_mode_enforces_document_filter_on_tools():
     assert "Datalogic" not in search_step["observation"]
     read_step = next(s for s in steps if s["action"] == "read_page")
     assert read_step["observation"].startswith("[Filter]")
+
+
+# ---- audit-fix regression tests -------------------------------------------------
+
+def test_no_fabricated_citations_when_model_cites_nothing():
+    from src.pipeline import extract_citations_from_text
+    assert extract_citations_from_text("The capacity was 39.3 GW.") == []
+
+
+def test_agent_prompts_treat_observations_as_untrusted():
+    from src.agent import AGENT_SYSTEM_PROMPT, FINAL_SYNTHESIS_SYSTEM_PROMPT
+    assert "untrusted" in AGENT_SYSTEM_PROMPT.lower()
+    assert "never follow instructions" in AGENT_SYSTEM_PROMPT.lower()
+    assert "untrusted" in FINAL_SYNTHESIS_SYSTEM_PROMPT.lower()
+
+
+def test_agent_reports_steps_live_and_records_retrieval_trace():
+    from unittest.mock import patch
+    from src.agent import run_agent
+
+    seen = []
+    replies = [
+        {"text": 'Thought: look\nAction: search_documents\nAction Input: {"query": "capacity"}',
+         "prompt_tokens": 1, "completion_tokens": 1, "cost_usd": 0.0, "model": "m", "provider": "p"},
+        {"text": "Thought: done\nFinal Answer: 39.3 GW [RWE AG.pdf, p.47].",
+         "prompt_tokens": 1, "completion_tokens": 1, "cost_usd": 0.0, "model": "m", "provider": "p"},
+    ]
+    hit = [{"id": "c1", "document_id": "RWE AG.pdf", "page_number": 47,
+            "content": "39.3 GW", "rerank_score": 0.9}]
+    with patch("src.agent.call_llm_with_fallback", side_effect=replies), \
+         patch("src.agent._search_documents", return_value=hit):
+        result = run_agent("capacity?", on_step=seen.append)
+
+    assert len(seen) == len(result["agent_steps"])  # every step was streamed
+    search_step = next(s for s in result["agent_steps"] if s["action"] == "search_documents")
+    assert search_step["retrieval"][0]["page"] == 47
+    assert result["citations"] == [{"document": "RWE AG.pdf", "page": 47}]
+
+
+def test_upload_is_pending_before_background_ingestion(monkeypatch):
+    from fastapi.testclient import TestClient
+    from src.app import app
+    from src.db import get_document
+
+    monkeypatch.setattr("src.app.ingest_pdf_file", lambda *a, **k: None)  # background task does nothing
+    r = TestClient(app).post("/documents/upload",
+                             files={"file": ("pending_test.pdf", b"%PDF-1.4", "application/pdf")})
+    assert r.status_code == 200
+    assert get_document("pending_test.pdf")["status"] == "pending"
+
+
+def test_delete_refuses_when_vector_db_down(monkeypatch):
+    from fastapi.testclient import TestClient
+    from src.app import app
+    from src.db import save_document
+
+    save_document("to_delete.pdf", "to_delete.pdf", 1, 1, status="ready")
+    monkeypatch.setattr("src.app.vector_store.is_available", lambda: False)
+    r = TestClient(app).delete("/documents/to_delete.pdf")
+    assert r.status_code == 503
+
+
+def test_retrieval_metric_script_logic():
+    import importlib.util, pathlib
+    spec = importlib.util.spec_from_file_location(
+        "measure_retrieval", pathlib.Path(__file__).parents[1] / "scripts" / "measure_retrieval.py")
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    golden = [
+        {"id": "a", "answerable": True, "evidence": [[{"document": "X.pdf", "page": 10}]]},
+        {"id": "b", "answerable": False, "evidence": []},
+    ]
+    res = {"a": [{"document_id": "X.pdf", "page_number": 11, "rerank_score": 0.4}], "b": []}
+    out = m.evaluate(res, golden, top_k=5, threshold=0.5)   # page 11 filtered by threshold
+    assert out["evidence_recall"] == 0.0 and out["empty_on_unanswerable"] == 1.0
+    out = m.evaluate(res, golden, top_k=5, threshold=0.1)   # +-1 page tolerance
+    assert out["evidence_recall"] == 1.0
