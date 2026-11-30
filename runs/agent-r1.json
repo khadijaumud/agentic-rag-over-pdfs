@@ -1,0 +1,483 @@
+{
+  "label": "agent-r1",
+  "scorecard": {
+    "answer accuracy": 0.538,
+    "correct refusals on unanswerable": 1.0,
+    "evidence cited": 0.5,
+    "seconds per question": 36.134,
+    "usd for the whole set": 0.012
+  },
+  "rows": [
+    {
+      "id": "q01",
+      "kind": "number",
+      "answerable": true,
+      "expected": "294000",
+      "answer": "As of the end of 2022, HCA Healthcare, Inc. reported having nearly 294,000 colleagues and 45,000 physicians on its medical staff [HCA Healthcare, Inc..pdf, p.3].",
+      "citations": [
+        {
+          "document": "HCA Healthcare, Inc..pdf",
+          "page": 3
+        }
+      ],
+      "correct": true,
+      "has_evidence": true,
+      "evidence_cited": true,
+      "seconds": 38.33,
+      "usd": 0.000299,
+      "provider": null,
+      "model": null,
+      "providers": [
+        "gemini"
+      ],
+      "models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "prompt_tokens": 3042,
+      "completion_tokens": 236,
+      "error": null
+    },
+    {
+      "id": "q02",
+      "kind": "number",
+      "answerable": true,
+      "expected": "406100000",
+      "answer": "N/A",
+      "citations": [],
+      "correct": false,
+      "has_evidence": true,
+      "evidence_cited": false,
+      "seconds": 121.74,
+      "usd": 0.002295,
+      "provider": null,
+      "model": null,
+      "providers": [
+        "gemini"
+      ],
+      "models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "prompt_tokens": 26448,
+      "completion_tokens": 1040,
+      "error": null
+    },
+    {
+      "id": "q03",
+      "kind": "number",
+      "answerable": true,
+      "expected": "31400000",
+      "answer": "N/A [Albany International Corp..pdf, p.16, p.39]",
+      "citations": [
+        {
+          "document": "Albany International Corp..pdf",
+          "page": 16
+        },
+        {
+          "document": "Albany International Corp..pdf",
+          "page": 39
+        }
+      ],
+      "correct": false,
+      "has_evidence": true,
+      "evidence_cited": true,
+      "seconds": 6.91,
+      "usd": 0.000601,
+      "provider": null,
+      "model": null,
+      "providers": [
+        "gemini"
+      ],
+      "models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "prompt_tokens": 6282,
+      "completion_tokens": 436,
+      "error": null
+    },
+    {
+      "id": "q04",
+      "kind": "number",
+      "answerable": true,
+      "expected": "2300",
+      "answer": "N/A [Albany International Corp..pdf, p.16]",
+      "citations": [
+        {
+          "document": "Albany International Corp..pdf",
+          "page": 16
+        }
+      ],
+      "correct": false,
+      "has_evidence": true,
+      "evidence_cited": true,
+      "seconds": 6.42,
+      "usd": 0.000417,
+      "provider": null,
+      "model": null,
+      "providers": [
+        "gemini"
+      ],
+      "models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "prompt_tokens": 4651,
+      "completion_tokens": 226,
+      "error": null
+    },
+    {
+      "id": "q05",
+      "kind": "number",
+      "answerable": true,
+      "expected": "9686067000",
+      "answer": "For Origin Bancorp, Inc., the total assets on the balance sheet at year-end were $9,686,067,000 as of December 31, 2022, and $7,861,285,000 as of December 31, 2021 [Origin Bancorp, Inc..pdf, p.6].",
+      "citations": [
+        {
+          "document": "Origin Bancorp, Inc..pdf",
+          "page": 6
+        }
+      ],
+      "correct": true,
+      "has_evidence": true,
+      "evidence_cited": true,
+      "seconds": 45.75,
+      "usd": 0.0005,
+      "provider": null,
+      "model": null,
+      "providers": [
+        "gemini"
+      ],
+      "models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "prompt_tokens": 5294,
+      "completion_tokens": 344,
+      "error": null
+    },
+    {
+      "id": "q06",
+      "kind": "number",
+      "answerable": true,
+      "expected": "39.3",
+      "answer": "The total power generation capacity of RWE AG at the end of 2022 was 43.124 GW [RWE AG.pdf, p.48].",
+      "citations": [
+        {
+          "document": "RWE AG.pdf",
+          "page": 48
+        }
+      ],
+      "correct": false,
+      "has_evidence": true,
+      "evidence_cited": true,
+      "seconds": 8.19,
+      "usd": 0.000649,
+      "provider": null,
+      "model": null,
+      "providers": [
+        "gemini"
+      ],
+      "models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "prompt_tokens": 6154,
+      "completion_tokens": 624,
+      "error": null
+    },
+    {
+      "id": "q07",
+      "kind": "names",
+      "answerable": true,
+      "expected": [
+        "Director"
+      ],
+      "answer": "N/A",
+      "citations": [],
+      "correct": false,
+      "has_evidence": true,
+      "evidence_cited": false,
+      "seconds": 81.15,
+      "usd": 0.000744,
+      "provider": null,
+      "model": null,
+      "providers": [
+        "gemini"
+      ],
+      "models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "prompt_tokens": 8381,
+      "completion_tokens": 386,
+      "error": null
+    },
+    {
+      "id": "q08",
+      "kind": "names",
+      "answerable": true,
+      "expected": [
+        "Chief Legal Counsel",
+        "Chief Financial Officer"
+      ],
+      "answer": "N/A",
+      "citations": [],
+      "correct": false,
+      "has_evidence": true,
+      "evidence_cited": false,
+      "seconds": 10.91,
+      "usd": 0.000759,
+      "provider": null,
+      "model": null,
+      "providers": [
+        "gemini"
+      ],
+      "models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "prompt_tokens": 9485,
+      "completion_tokens": 161,
+      "error": null
+    },
+    {
+      "id": "q09",
+      "kind": "names",
+      "answerable": true,
+      "expected": [
+        "President and Chief Executive Officer"
+      ],
+      "answer": "During the reporting period and subsequent to the fiscal year-end, the following leadership changes occurred at Westwater Resources, Inc.:\n\n*   **Chief Financial Officer and Vice President of Finance:** Jeffrey L. Vigil retired, and Steven M. Cates was elected to this position effective August 26, 2022 [Westwater Resources, Inc..pdf, p. 16, 17].\n*   **Senior Vice President of Finance and Chief Financial Officer:** Steven M. Cates was promoted to this position on January 16, 2023 [Westwater Resources, Inc..pdf, p. 17].\n*   **General Counsel and Corporate Secretary:** John W. Lawrence was elected to these positions on February 26, 2022 (having previously served in a contractual capacity) [Westwater Resources, Inc..pdf, p. 17].\n*   **Chief Administrative Officer:** John W. Lawrence was promoted to this position on January 16, 2023 [Westwater Resources, Inc..pdf, p. 17].\n*   **President and Chief Executive Officer:** Frank Bakker was appointed to this position on January 16, 2023 [Westwater Resources, Inc..pdf, p. 16].\n*   **Chief Accounting Officer and Controller:** Steven M. Cates was hired for this position on May 10, 2021 [Westwater Resources, Inc..pdf, p. 16].",
+      "citations": [
+        {
+          "document": "Westwater Resources, Inc..pdf",
+          "page": 16
+        },
+        {
+          "document": "Westwater Resources, Inc..pdf",
+          "page": 17
+        }
+      ],
+      "correct": true,
+      "has_evidence": true,
+      "evidence_cited": false,
+      "seconds": 11.7,
+      "usd": 0.000758,
+      "provider": null,
+      "model": null,
+      "providers": [
+        "gemini"
+      ],
+      "models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "prompt_tokens": 8182,
+      "completion_tokens": 481,
+      "error": null
+    },
+    {
+      "id": "q10",
+      "kind": "name",
+      "answerable": true,
+      "expected": "Datalogic",
+      "answer": "Based on the provided documents, the net income (or net loss) for the companies is as follows:\n\n*   **Atreca, Inc.:** The net loss for the year ended December 31, 2022, was $97,157,000 [Atreca, Inc..pdf, p. 84].\n*   **INMUNE BIO INC.:** The financial statements are presented in U.S. dollars [INMUNE BIO INC..pdf, p. 52]. The document does not provide the net income in EUR.\n*   **Datalogic:** The document does not provide the net income in EUR.\n*   **NuCana plc:** The document does not provide the net income in EUR.\n*   **RWE AG:** The document does not provide the net income in EUR.\n\nAs the requested data in EUR is not available for the listed companies, the information is not available to perform the comparison.",
+      "citations": [
+        {
+          "document": "Atreca, Inc..pdf",
+          "page": 84
+        },
+        {
+          "document": "INMUNE BIO INC..pdf",
+          "page": 52
+        }
+      ],
+      "correct": true,
+      "has_evidence": true,
+      "evidence_cited": false,
+      "seconds": 33.45,
+      "usd": 0.001932,
+      "provider": null,
+      "model": null,
+      "providers": [
+        "gemini"
+      ],
+      "models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "prompt_tokens": 20408,
+      "completion_tokens": 1338,
+      "error": null
+    },
+    {
+      "id": "q11",
+      "kind": "boolean",
+      "answerable": true,
+      "expected": "False",
+      "answer": "False. The annual report for HCA Healthcare, Inc. does not announce any changes to its dividend policy; it notes that the company continues to pay dividends as determined by the Board of Directors and states that there is no assurance that these payments will continue [HCA Healthcare, Inc..pdf, p.59].",
+      "citations": [
+        {
+          "document": "HCA Healthcare, Inc..pdf",
+          "page": 59
+        }
+      ],
+      "correct": true,
+      "has_evidence": false,
+      "evidence_cited": true,
+      "seconds": 84.79,
+      "usd": 0.000389,
+      "provider": null,
+      "model": null,
+      "providers": [
+        "gemini"
+      ],
+      "models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "prompt_tokens": 3706,
+      "completion_tokens": 367,
+      "error": null
+    },
+    {
+      "id": "q12",
+      "kind": "boolean",
+      "answerable": true,
+      "expected": "True",
+      "answer": "Yes, Brave Bison Group plc mentions acquisitions in its annual report. The report discusses the \"Greenlight acquisition\" and the \"Best Response Media acquisition\" [Brave Bison Group plc.pdf, p.46, p.32], and details the accounting treatment for business combinations and acquisitions [Brave Bison Group plc.pdf, p.40].",
+      "citations": [
+        {
+          "document": "Brave Bison Group plc.pdf",
+          "page": 46
+        },
+        {
+          "document": "Brave Bison Group plc.pdf",
+          "page": 32
+        },
+        {
+          "document": "Brave Bison Group plc.pdf",
+          "page": 40
+        }
+      ],
+      "correct": true,
+      "has_evidence": true,
+      "evidence_cited": false,
+      "seconds": 8.62,
+      "usd": 0.000496,
+      "provider": null,
+      "model": null,
+      "providers": [
+        "gemini"
+      ],
+      "models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "prompt_tokens": 5195,
+      "completion_tokens": 356,
+      "error": null
+    },
+    {
+      "id": "q13",
+      "kind": "boolean",
+      "answerable": true,
+      "expected": "False",
+      "answer": "False. The annual report outlines the company's dividend policy, including a consolidated dividend payout ratio target of 40% and the practice of paying dividends twice a year, but it does not announce any changes to this policy [Seiko Epson Corporation.pdf, p.67].",
+      "citations": [
+        {
+          "document": "Seiko Epson Corporation.pdf",
+          "page": 67
+        }
+      ],
+      "correct": true,
+      "has_evidence": true,
+      "evidence_cited": true,
+      "seconds": 5.92,
+      "usd": 0.000401,
+      "provider": null,
+      "model": null,
+      "providers": [
+        "gemini"
+      ],
+      "models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "prompt_tokens": 4096,
+      "completion_tokens": 313,
+      "error": null
+    },
+    {
+      "id": "q14",
+      "kind": "number",
+      "answerable": false,
+      "expected": null,
+      "answer": "N/A. The annual report for Armadale Capital Plc does not provide a gross margin, as the company's financial statements reflect its activities as an investment company rather than a trading entity [Armadale Capital Plc.pdf, p.22].",
+      "citations": [
+        {
+          "document": "Armadale Capital Plc.pdf",
+          "page": 22
+        }
+      ],
+      "correct": true,
+      "has_evidence": false,
+      "evidence_cited": true,
+      "seconds": 73.05,
+      "usd": 0.000489,
+      "provider": null,
+      "model": null,
+      "providers": [
+        "gemini"
+      ],
+      "models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "prompt_tokens": 4941,
+      "completion_tokens": 393,
+      "error": null
+    },
+    {
+      "id": "q15",
+      "kind": "number",
+      "answerable": false,
+      "expected": null,
+      "answer": "N/A",
+      "citations": [],
+      "correct": true,
+      "has_evidence": false,
+      "evidence_cited": true,
+      "seconds": 11.5,
+      "usd": 0.000783,
+      "provider": null,
+      "model": null,
+      "providers": [
+        "gemini"
+      ],
+      "models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "prompt_tokens": 8512,
+      "completion_tokens": 484,
+      "error": null
+    },
+    {
+      "id": "q16",
+      "kind": "names",
+      "answerable": false,
+      "expected": null,
+      "answer": "The annual report for Albany International Corp. does not list the names of specific new products launched. It mentions that the company engages in research and development for new technology platforms, products, and enhancements, and that innovation has resulted in \"new MC products and/or enhancements,\" but it does not provide a list of specific product names [Albany International Corp..pdf, p. 16].",
+      "citations": [
+        {
+          "document": "Albany International Corp..pdf",
+          "page": 16
+        }
+      ],
+      "correct": true,
+      "has_evidence": false,
+      "evidence_cited": true,
+      "seconds": 29.71,
+      "usd": 0.000487,
+      "provider": null,
+      "model": null,
+      "providers": [
+        "gemini"
+      ],
+      "models": [
+        "gemini-3.1-flash-lite"
+      ],
+      "prompt_tokens": 5061,
+      "completion_tokens": 357,
+      "error": null
+    }
+  ]
+}
