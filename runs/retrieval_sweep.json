@@ -1,0 +1,212 @@
+[
+  {
+    "top_k": 3,
+    "threshold": 0.0,
+    "evidence_recall": 0.583,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 3.0
+  },
+  {
+    "top_k": 3,
+    "threshold": 0.02,
+    "evidence_recall": 0.583,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 2.69
+  },
+  {
+    "top_k": 3,
+    "threshold": 0.05,
+    "evidence_recall": 0.583,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 2.56
+  },
+  {
+    "top_k": 3,
+    "threshold": 0.1,
+    "evidence_recall": 0.583,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 2.5
+  },
+  {
+    "top_k": 3,
+    "threshold": 0.2,
+    "evidence_recall": 0.583,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 2.44
+  },
+  {
+    "top_k": 3,
+    "threshold": 0.3,
+    "evidence_recall": 0.583,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 2.44
+  },
+  {
+    "top_k": 5,
+    "threshold": 0.0,
+    "evidence_recall": 0.583,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 5.0
+  },
+  {
+    "top_k": 5,
+    "threshold": 0.02,
+    "evidence_recall": 0.583,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 4.44
+  },
+  {
+    "top_k": 5,
+    "threshold": 0.05,
+    "evidence_recall": 0.583,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 4.19
+  },
+  {
+    "top_k": 5,
+    "threshold": 0.1,
+    "evidence_recall": 0.583,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 4.12
+  },
+  {
+    "top_k": 5,
+    "threshold": 0.2,
+    "evidence_recall": 0.583,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 3.88
+  },
+  {
+    "top_k": 5,
+    "threshold": 0.3,
+    "evidence_recall": 0.583,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 3.75
+  },
+  {
+    "top_k": 8,
+    "threshold": 0.0,
+    "evidence_recall": 0.667,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 8.0
+  },
+  {
+    "top_k": 8,
+    "threshold": 0.02,
+    "evidence_recall": 0.667,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 6.81
+  },
+  {
+    "top_k": 8,
+    "threshold": 0.05,
+    "evidence_recall": 0.667,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 6.44
+  },
+  {
+    "top_k": 8,
+    "threshold": 0.1,
+    "evidence_recall": 0.667,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 6.25
+  },
+  {
+    "top_k": 8,
+    "threshold": 0.2,
+    "evidence_recall": 0.667,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 5.62
+  },
+  {
+    "top_k": 8,
+    "threshold": 0.3,
+    "evidence_recall": 0.667,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 5.31
+  },
+  {
+    "top_k": 10,
+    "threshold": 0.0,
+    "evidence_recall": 0.75,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 10.0
+  },
+  {
+    "top_k": 10,
+    "threshold": 0.02,
+    "evidence_recall": 0.75,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 8.25
+  },
+  {
+    "top_k": 10,
+    "threshold": 0.05,
+    "evidence_recall": 0.75,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 7.69
+  },
+  {
+    "top_k": 10,
+    "threshold": 0.1,
+    "evidence_recall": 0.75,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 7.38
+  },
+  {
+    "top_k": 10,
+    "threshold": 0.2,
+    "evidence_recall": 0.75,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 6.62
+  },
+  {
+    "top_k": 10,
+    "threshold": 0.3,
+    "evidence_recall": 0.75,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 6.31
+  },
+  {
+    "top_k": 12,
+    "threshold": 0.0,
+    "evidence_recall": 0.75,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 12.0
+  },
+  {
+    "top_k": 12,
+    "threshold": 0.02,
+    "evidence_recall": 0.75,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 9.5
+  },
+  {
+    "top_k": 12,
+    "threshold": 0.05,
+    "evidence_recall": 0.75,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 8.69
+  },
+  {
+    "top_k": 12,
+    "threshold": 0.1,
+    "evidence_recall": 0.75,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 8.12
+  },
+  {
+    "top_k": 12,
+    "threshold": 0.2,
+    "evidence_recall": 0.75,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 7.38
+  },
+  {
+    "top_k": 12,
+    "threshold": 0.3,
+    "evidence_recall": 0.75,
+    "empty_on_unanswerable": 0.0,
+    "avg_returned": 7.06
+  }
+]

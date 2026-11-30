@@ -114,9 +114,12 @@ The fixed scorer is `starter/eval.py`; it must not be changed below its
 (three questions cannot be answered from the reports).
 
 ```powershell
-python starter/eval.py --label agent                      # EVAL_MODE defaults to agent
-EVAL_MODE=pipeline python starter/eval.py --label pipeline   # single-pass baseline
-python scripts/measure_retrieval.py --out runs/retrieval_sweep.json   # top-k / threshold sweep, no LLM
+$env:EVAL_MODE="agent"                                      # PowerShell; bash: EVAL_MODE=agent python ...
+python starter/eval.py --label agent-r1 --delay-seconds 20 --resume
+$env:EVAL_MODE="pipeline"                                   # single-pass baseline
+python starter/eval.py --label pipeline-r1 --delay-seconds 20 --resume
+# top-k / threshold sweep, no LLM (run inside the container: it needs Qdrant)
+docker compose exec rag-app python scripts/measure_retrieval.py --out runs/retrieval_sweep.json
 ```
 
 The agent is a multi-step tool-calling workflow; the pipeline is exactly one
@@ -129,37 +132,68 @@ agent on the free-tier request limit.
 
 ### Agent versus single pass
 
-Latest complete paced run, `gemini-3.1-flash-lite`, all 16 questions, no errors:
+Final code, `gemini-3.1-flash-lite`, all 16 questions, one run per mode, 0 error
+rows in both files (`runs/agent-r1.json`, `runs/pipeline-r1.json`). Gemini
+returned 503/429 errors while these were produced; failed rows were re-asked
+with `--resume`.
 
 | | Agent | Single pass |
 |---|---|---|
-| Answer accuracy | 0.538 | 0.538 |
-| Correct refusals (3 unanswerable) | 1.000 | 0.667 |
-| Evidence cited | 0.583 | 0.667 |
-| Seconds per question | 15.1 | 14.9 |
-| Prompt / completion tokens | 142,540 / 7,056 | 68,599 / 859 |
-| Cost for the set | $0.0128 | $0.0054 |
+| Answer accuracy (13 answerable) | 0.538 (7/13) | 0.615 (8/13) |
+| Correct refusals (3 unanswerable) | 1.000 (3/3) | 0.667 (2/3) |
+| Evidence cited | 0.500 | 0.583 |
+| Seconds per question | 36.1 | 15.5 |
+| Prompt / completion tokens | 129,838 / 7,542 | 75,669 / 893 |
+| Cost for the set | $0.0120 | $0.0059 |
 
-Source: `runs/gemini-agent-complete.json` and
-`runs/gemini-pipeline-complete.json`. The previous
-`gemini-flash-lite-latest` model alias returned HTTP 404, which is why this run
-uses the pinned model.
+**Is the agent worth it? Not on this evidence.** It answered one question fewer
+correctly, used about 1.7x the prompt tokens and 8x the completion tokens, cost
+twice as much, and its wall-clock time was about 2.3x higher.
 
-**Is the agent worth it?** Not by these numbers. Accuracy is equal, the agent
-costs about 2.4 times more and cites fewer pages. It refused all three
-unanswerable questions while the pipeline refused two, and on the five-company
-comparison question (q10) the agent was right and the pipeline was wrong in this
-run, but each of these is a difference of a single question on a 16-question set,
-so it is weak evidence. In another experiment (the protocol-guard run) the agent
-scored 0.154 accuracy / 0.417 evidence versus 0.538 / 0.583 for the pipeline, with
-one Gemini HTTP 503 recorded in the agent run. The latest retrieval-fix pipeline
-rerun completed at 0.462 accuracy and 0.583 evidence; its paired agent rerun was
-interrupted by Gemini HTTP 429 quota exhaustion after q07, and the incomplete rows
-are preserved and not presented as a complete scorecard.
+What the per-question table shows (details in [`EVAL.md`](./EVAL.md)):
 
-See [`EVAL.md`](./EVAL.md) for every executed scorecard, per-question artifacts,
-before/after experiments, checkpoint behavior, quota findings and reproduction
-commands.
+- The agent won two questions: the five-company comparison (q10), where the
+  pipeline answered "data not available", and q16, an unanswerable question
+  the scorer did not count as refused for the pipeline. The pipeline's q16 text
+  ("does not list specific names") reads as a refusal, but the fixed scorer's
+  phrase list has no "does not list", so the pipeline's 2/3 refusal score is
+  partly a phrasing artifact. We did not tune prompts to the scorer.
+- The pipeline won two single-document fact questions (q02, q06): the agent
+  answered "N/A" for q02 and reported 43.124 GW instead of 39.3 GW for q06.
+- Four questions (q03, q04, q07, q08) fail in both modes. In q04 both cited the
+  right page and answered "N/A", in q03 the agent did the same while the pipeline
+  refused, and in q07/q08 neither retrieved an accepted evidence page. The bottleneck is retrieval and extraction, not the reasoning loop.
+
+**Caveats.** One run per mode on 16 questions: each question is worth 7.7 points,
+and earlier pipeline runs ranged from 0.667 to 1.0 on refusals, so a gap of one
+question is not evidence. Latency mostly tracks Gemini
+load, not the architecture: a pipeline run at another time of day (top-10
+shortlist, `runs/pipeline-topn10.json`) took 5.0 s per question including a
+25 s re-ask of q01 (3.4 s for the first pass), versus 15.5 s here. Older scorecards in
+`runs/` were produced before the citation fallback was removed (see EVAL.md
+experiment 10), so their "evidence cited" is not comparable.
+
+### Retrieval settings
+
+Settings were measured without an LLM: `scripts/measure_retrieval.py` runs the
+hybrid search once per golden question and applies top-k and threshold offline
+(`runs/retrieval_sweep.json`, EVAL.md experiment 7).
+
+| top-k | evidence recall | passages sent (threshold 0.05) |
+|---|---|---|
+| 3 | 7/12 | 2.6 |
+| 5 | 7/12 | 4.2 |
+| **8 (used)** | 8/12 | 6.4 |
+| 10 | 9/12 | 7.7 |
+| 12 | 9/12 | 8.7 |
+
+- Top-k 10 raised recall by one question, but an end-to-end single-pass run with
+  `RERANK_TOP_N=10` changed no answer, so top-8 is kept (EVAL.md experiment 8).
+- The relevance threshold (0.0 to 0.3) does not change recall; it only trims
+  context (top-k 10: 10.0 to 6.3 passages at 0.3). It also never returned an
+  empty result for the three unanswerable questions, so refusals come from the
+  model, not from retrieval. Higher thresholds and chunk size (600 words, 100
+  overlap) were not measured.
 
 ## Tests
 
@@ -168,7 +202,7 @@ python -m pytest -q
 python -m compileall -q src scripts tests
 ```
 
-44 tests (all with mocked LLMs, isolated temp DB). They cover deterministic chunking, citation parsing, FTS sanitization, RRF,
+46 tests (all with mocked LLMs, isolated temp DB). They cover Gemini retry/backoff, deterministic chunking, citation parsing, FTS sanitization, RRF,
 calculator safety, cost estimation, prompt-injection instructions, token-bounded
 history, citation passage retrieval, serving of the web UI, and FastAPI
 chat/document/feedback contracts with mocked LLM calls.
@@ -195,6 +229,25 @@ chat/document/feedback contracts with mocked LLM calls.
   scores, per-LLM-call tokens/cost) is persisted with the message and shown in the UI.
 - **Hand-written query synonyms.** `_LEXICAL_SYNONYMS` in `src/retrieval.py` was added after
   inspecting golden-set failures; it may not generalise to other reports.
+- **Refusals come from the model.** The relevance threshold never emptied a search for
+  the three unanswerable questions (thresholds 0 to 0.3), and the scorer's refusal
+  check depends on phrasing (see the q16 note above).
+- **Retrieval misses.** About 3 of 12 answerable questions have no evidence page in the
+  top 12 results at any setting; both modes fail them. Tables are plain text and
+  there is no section metadata.
+- **Evaluation is thin.** One run per mode, 16 questions, no repeated runs for noise.
+  Only one before/after experiment (EVAL.md, experiment 1) changed scores; top-n 10
+  did not. Chunk size and the RRF constant were never swept.
+- **Citations are not forced.** The fallback that credited the first retrieved
+  chunks was removed, so an answer without `[File.pdf, p.N]` has no sources.
+- **Prompt-injection defence is a prompt rule** ("retrieved text is untrusted") in
+  both modes plus a unit test that the rule is present. It was not tested against
+  real planted PDFs.
+- **Single-pass mode has no steps panel** (one retrieval, one LLM call).
+- **Gemini free tier.** Under load requests fail with 503/429. The app retries
+  (waits of 5, 15 and 30 s) before using the fallback, which adds latency; the
+  Groq key was invalid when we tested, and Ollama is not in `docker-compose.yml`
+  and was not run end to end.
 - **Not implemented.** Authentication beyond the required user-id header, OCR for
   scanned pages, structured table querying and a separate task queue.
 - **First Docker build** takes several minutes (PyTorch download).
