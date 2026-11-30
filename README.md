@@ -152,12 +152,13 @@ twice as much, and its wall-clock time was about 2.3x higher.
 
 What the per-question table shows (details in [`EVAL.md`](./EVAL.md)):
 
-- The agent won two questions: the five-company comparison (q10), where the
-  pipeline answered "data not available", and q16, an unanswerable question
-  the scorer did not count as refused for the pipeline. The pipeline's q16 text
-  ("does not list specific names") reads as a refusal, but the fixed scorer's
-  phrase list has no "does not list", so the pipeline's 2/3 refusal score is
-  partly a phrasing artifact. We did not tune prompts to the scorer.
+- The agent won one question by the scorer: q16 (a scorer-phrasing effect, see below).
+  **q10 (five-company comparison) is not a real agent win.** The agent's saved answer
+  in `runs/agent-r1.json` is marked correct only because the scorer checks whether the
+  gold name "Datalogic" appears anywhere in the text, and the agent listed it. The
+  answer's conclusion was Atreca, which is wrong (it mixed USD, GBP and EUR). In
+  manual testing the agent's q10 answer also varied from run to run. Counting q10 as
+  wrong, agent accuracy is 6/13 (0.462) instead of 7/13; the table keeps the scorer's number.
 - The pipeline won two single-document fact questions (q02, q06): the agent
   answered "N/A" for q02 and reported 43.124 GW instead of 39.3 GW for q06.
 - Four questions (q03, q04, q07, q08) fail in both modes. In q04 both cited the
